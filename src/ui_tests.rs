@@ -546,6 +546,7 @@ fn header_description(page: PageType, ctx: &mut Context, theme: &Theme) -> (Icon
             icon: chk::RootIcon::Icon(Icons::Info),
             label: "Test".into(),
             page,
+            badge: 0.0.into(),
         }],
         None,
     );
@@ -3208,6 +3209,7 @@ fn shared_send_and_receive_bumpers_open_their_flows_without_side_effects() {
                     icon: chk::RootIcon::Icon(Icons::Info),
                     label: "Test".into(),
                     page: root,
+                    badge: 0.0.into(),
                 }],
                 None,
             );
@@ -5279,6 +5281,7 @@ fn profile_airname_actions_keep_raw_copy_but_open_invitation_link_qr_codes() {
                     icon: chk::RootIcon::Icon(Icons::Profile),
                     label: "Profile".into(),
                     page: root,
+                    badge: 0.0.into(),
                 }],
                 None,
             );

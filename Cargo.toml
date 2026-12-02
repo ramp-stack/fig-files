@@ -17,6 +17,10 @@ uuid = {version = "1", features = ["v4"]}
 prism = {package = "prism2", version = "3.1.0"}
 resvg = {version = "0.47.0", default-features = false, features = ["text", "system-fonts", "raster-images"]}
 
+[patch.crates-io]
+# The iOS scene manifest requires the scene-aware window lifecycle used by Orange.
+ramp-winit = { path = "../winit" }
+
 [target.'cfg(target_vendor = "apple")'.dependencies]
 objc2-core-graphics = {version = "0.3.2", default-features = false, features = ["std", "CGAffineTransform", "CGGeometry", "CGBitmapContext", "CGColorSpace", "CGContext", "CGDataProvider", "CGImage", "CGPDFDocument", "CGPDFPage"]}
 objc2-core-foundation = {version = "0.3.2", default-features = false, features = ["std", "CFData", "CFCGTypes"]}
@@ -62,7 +66,7 @@ minimum_os = "17.0"
 info_plist = "ios/Info.plist"
 entitlements = "ios/FigFiles.entitlements"
 resources = ["ios/FigFilesLaunchScreen.storyboard", "ios/FigFilesLaunchIcon.png"]
-build_number = "6"
+build_number = "7"
 
 [package.metadata.piston.macos]
 team = "RYYG6X8WK7"
@@ -98,5 +102,5 @@ application = "e4cb0c447e8ea1318948162355cb3bcf1182354421ec0749eb547a2726b4d38a"
 [package.metadata.piston.testflight]
 app_id = "6827364951"
 version = "0.1.0"
-build_number = "6"
+build_number = "7"
 state = "complete"

@@ -84,6 +84,7 @@ impl App for FigFiles {
                     browser::Location::Folder(None),
                     true,
                 )),
+                0.0,
             ),
             RootInfo::icon(
                 ctx,
@@ -91,6 +92,7 @@ impl App for FigFiles {
                 Icons::Send,
                 "Shared",
                 chk::Root::custom(sharing_ui::home()),
+                0.0,
             ),
             RootInfo::icon(
                 ctx,
@@ -98,6 +100,7 @@ impl App for FigFiles {
                 Icons::Group,
                 "Contacts",
                 chk::Root::custom(contacts_ui::home()),
+                0.0,
             ),
             RootInfo::icon(
                 ctx,
@@ -105,8 +108,9 @@ impl App for FigFiles {
                 Icons::Delete,
                 "Trash",
                 chk::Root::custom(browser::listing(vault, browser::Location::Trash, true)),
+                0.0,
             ),
-            RootInfo::icon(ctx, theme, Icons::Profile, "Profile", profile),
+            RootInfo::icon(ctx, theme, Icons::Profile, "Profile", profile, 0.0),
         ]
     }
 

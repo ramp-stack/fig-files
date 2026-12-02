@@ -94,7 +94,6 @@ pub fn listing(vault: Instance<Vault>, location: Location, root: bool) -> Page {
                 Location::Search(query) => format!("Results for “{query}”"),
             };
             let entries = library_entries(&snapshot, &spaces, &location, None);
-            let (count, total) = library_totals(&snapshot, &spaces);
             let trail = if let Location::Folder(Some(_)) = location {
                 let names: Vec<_> = snapshot
                     .breadcrumbs(parent)
@@ -799,29 +798,6 @@ fn library_entries(
             .then_with(|| a.id.cmp(&b.id))
     });
     rows
-}
-
-fn library_totals(vault: &Vault, spaces: &[Instance<SharedSpace>]) -> (usize, u64) {
-    let mut count = vault.item_count();
-    let mut bytes = vault.total_size();
-    for entry in vault
-        .entries
-        .values()
-        .filter(|entry| !vault.is_trashed(entry.id))
-    {
-        if let EntryKind::Shared { space, .. } = entry.kind
-            && let Some(instance) = spaces.iter().find(|instance| instance.id() == space)
-        {
-            let state = instance.pending();
-            if state.is_ready() && state.can_write(vault.owner) {
-                count = count
-                    .saturating_sub(1)
-                    .saturating_add(state.tree.item_count());
-                bytes = bytes.saturating_add(state.tree.total_size());
-            }
-        }
-    }
-    (count, bytes)
 }
 
 /// Personal placement and trash affect only the shortcut, never the
