@@ -12,3 +12,4 @@
 *.pfx
 *.key
 *.mobileprovision
+__pycache__/

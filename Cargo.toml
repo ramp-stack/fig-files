@@ -1,25 +1,31 @@
 [package]
 name = "fig-files"
-version = "0.1.0"
+version = "1.0.1"
 edition = "2024"
 default-run = "fig-files"
 description = "Native AIR-backed file manager built with CHK, with shared read/write access to files and folders."
 repository = "https://github.com/ramp-stack/fig-files"
 
 [dependencies]
-ramp = {package = "ramp2", version = "3.0.4"}
-chk = { features = ["pelican_ui"], path = "../chk"}
+pelican-chk = {path = "../pelican-chk"}
 
 futures = "0.3.34"
-include_dir = "0.7.4"
 serde = {version = "1", features = ["derive"]}
-uuid = {version = "1", features = ["v4"]}
 prism = {package = "prism2", version = "3.1.0"}
 resvg = {version = "0.47.0", default-features = false, features = ["text", "system-fonts", "raster-images"]}
+image = {version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff"]}
 
 [patch.crates-io]
+air_server = {path = "../air_server"}
+maverick_os = {path = "../maverick_os"}
+prism2 = {path = "../prism"}
+ramp2 = {path = "../ramp"}
+wgpu_prism = {path = "../wgpu_prism"}
 # The iOS scene manifest requires the scene-aware window lifecycle used by Orange.
 ramp-winit = { path = "../winit" }
+
+[patch."https://github.com/ramp-stack/pelican_ui"]
+pelican_ui = {path = "../pelican_ui"}
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
 objc2-core-graphics = {version = "0.3.2", default-features = false, features = ["std", "CGAffineTransform", "CGGeometry", "CGBitmapContext", "CGColorSpace", "CGContext", "CGDataProvider", "CGImage", "CGPDFDocument", "CGPDFPage"]}
@@ -28,11 +34,6 @@ objc2-core-foundation = {version = "0.3.2", default-features = false, features =
 [lib]
 name="main"
 crate-type=["staticlib", "cdylib", "rlib"]
-
-[dev-dependencies]
-air = "4.0.1"
-postcard = {version = "1.1", features = ["alloc"]}
-media = {package = "media2", version = "0.1.1"}
 
 [profile.dev.package.swash]
 opt-level = 3
@@ -66,7 +67,7 @@ minimum_os = "17.0"
 info_plist = "ios/Info.plist"
 entitlements = "ios/FigFiles.entitlements"
 resources = ["ios/FigFilesLaunchScreen.storyboard", "ios/FigFilesLaunchIcon.png"]
-build_number = "7"
+build_number = "8"
 
 [package.metadata.piston.macos]
 team = "RYYG6X8WK7"
@@ -101,6 +102,6 @@ application = "e4cb0c447e8ea1318948162355cb3bcf1182354421ec0749eb547a2726b4d38a"
 
 [package.metadata.piston.testflight]
 app_id = "6827364951"
-version = "0.1.0"
-build_number = "7"
-state = "complete"
+version = "1.0.1"
+build_number = "8"
+state = "uploaded"
