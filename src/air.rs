@@ -1,14 +1,14 @@
 use futures::FutureExt;
 use pelican_chk::chk::{
-    Action, Air, Context, Contract, Display, Get, Id, Image, Instance, Instances, Item, ListItem,
-    Name, Outcome, Utility, ValidateFn, Value, Visual, WatchInstances,
+    Action, Air, Context, Contract, Display, Get, Id, Image, Instance, InstanceWatch, Instances, Item,
+    ListItem, Name, Outcome, Utility, ValidateFn, Value, Visual, WatchInstances,
     profile::{Block, Profile, ProfileVisibility, PublicProfile},
 };
 use prism::{air::{ContractDelivery, Metadata}, service::Service};
 use serde::{Deserialize, Serialize};
 use std::{cell::RefCell, cmp::Reverse, collections::{BTreeMap, BTreeSet}, fmt, rc::Rc};
 
-use crate::{FigFiles, WatchSource};
+use crate::FigFiles;
 
 pub const MAX_FILE_SIZE: usize = 8 * 1024 * 1024;
 pub const MAX_EDIT_TEXT: usize = 256 * 1024;
@@ -49,7 +49,7 @@ impl Library {
         }
     }
 
-    pub(crate) fn watch(&self, air: &Air) -> WatchSource {
+    pub(crate) fn watch(&self, air: &Air) -> InstanceWatch {
         match self {
             Self::Private(vault) => air.instances::<Vault>().watch_instances(vec![vault.id()]),
             Self::Shared(space) => SharedSpace::watch(air, Some(space.id())),
@@ -223,7 +223,7 @@ impl Entry {
 
     pub fn name_validator() -> ValidateFn {
         Rc::new(|value| match value {
-            Value::String(name) => validate_name(name).map_err(|e| e.to_string()),
+            Value::Text(name) => validate_name(name).map_err(|e| e.to_string()),
             _ => Err("Enter a name.".into()),
         })
     }
@@ -937,7 +937,7 @@ impl SharedSpace {
 
     pub fn is_ready(&self) -> bool {self.ready && self.validate().is_ok()}
 
-    pub(crate) fn watch(air: &Air, space: Option<Id>) -> WatchSource {
+    pub(crate) fn watch(air: &Air, space: Option<Id>) -> InstanceWatch {
         (air.instances::<Self>().boxed(), Some(Rc::new(move |instance| {
             if space.is_some_and(|id| instance.id() != id) {return None;}
             let pending = instance.pending();
@@ -1965,7 +1965,7 @@ pub(crate) fn contact_identity(name: Name, share: bool) -> Display {
 // Profile equality can compare shared avatars without hashing pixels on every tab switch.
 pub(crate) fn watch_profiles<C: Contract + Clone + Eq>(
     profiles: Instances<C>, include: impl Fn(&C) -> bool + 'static,
-) -> WatchSource {
+) -> InstanceWatch {
     let previous = RefCell::new(BTreeMap::<Id, (C, Id)>::new());
     (profiles.boxed(), Some(Rc::new(move |instance| {
         let id = instance.id();

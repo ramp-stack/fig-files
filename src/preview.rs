@@ -7,7 +7,7 @@ use std::{
     sync::{Arc, Mutex, OnceLock, atomic::{AtomicBool, Ordering}},
 };
 
-use crate::{FigFiles, WatchSource, air::{
+use crate::{FigFiles, air::{
     EditDraft, Entry, EntryId, EntryKind, FileBlob, FileSource, Library, MAX_FILE_SIZE,
     SharedSpace, StorageError, Vault, validate_name,
 }};
@@ -278,7 +278,7 @@ pub(super) struct Preview {
 }
 
 impl Preview {
-    pub(super) fn sources(&self, ctx: &Context) -> Vec<WatchSource> {
+    pub(super) fn sources(&self, ctx: &Context) -> Vec<chk::InstanceWatch> {
         let air = ctx.air();
         let pulse = self.control.pulse.clone();
         let updates = PreviewUpdates {catalog: air.instances::<Vault>().boxed(), signal: pulse.listen(), pulse};

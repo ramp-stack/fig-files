@@ -10,8 +10,6 @@ use crate::air::{
     MAX_EDIT_TEXT, format_size,
 };
 
-type WatchSource = (Box<dyn DynInstances>, Option<InstanceSnapshotFn>);
-
 pelican_chk::run!(FigFiles);
 
 #[derive(Default)]
@@ -53,10 +51,9 @@ impl FigFiles {
     // CHK also renders lists for badges. Keep a separate watch cursor for that cached content.
     fn live_list(
         primary: Option<Action>, secondary: Option<Action>,
-        sources: Vec<WatchSource>, render: impl Fn(&Context) -> (String, Option<Utility>, Vec<Display>) + 'static,
+        sources: Vec<InstanceWatch>, render: impl Fn(&Context) -> (String, Option<Utility>, Vec<Display>) + 'static,
     ) -> Activity {
-        let cursors = RefCell::new(sources.iter().cloned()
-            .map(|(catalog, snapshot)| (catalog, snapshot, HashMap::new())).collect::<Vec<_>>());
+        let cursors = RefCell::new(sources.iter().cloned().map(|watch| (watch, HashMap::new())).collect::<Vec<_>>());
         let last = RefCell::new(None);
         Activity::view(primary, secondary, Some(sources), move |ctx| {
             let mut last = last.borrow_mut();
@@ -146,7 +143,7 @@ impl FigFiles {
     fn new_folder(library: Library, parent: Option<EntryId>) -> Activity {
         let field = Get::string("Folder name", true, vec![], Some(Entry::name_validator()));
         Activity::form(Get::steps("New folder".into(), vec![field], None), "Create", move |ctx, values| {
-            let [Value::String(name)] = values else {return Err("Enter a folder name.".into());};
+            let [Value::Text(name)] = values else {return Err("Enter a folder name.".into());};
             let id = Id::random();
             library.edit(&ctx.air(), VaultAction::Create {
                 id, parent, name: name.trim().into(), kind: EntryKind::Folder,
@@ -222,7 +219,7 @@ impl FigFiles {
                 (None, items.unwrap_or_else(|message| vec![Item::Display(Display::text(message))]))
             },
             move |ctx, values| {
-                let [Value::String(name)] = values else {return Err("Enter a name.".into());};
+                let [Value::Text(name)] = values else {return Err("Enter a name.".into());};
                 if let Library::Private(vault) = &editing
                     && vault.pending().get(id).is_some_and(|e| matches!(e.kind, EntryKind::Shared {..}))
                 {
@@ -387,7 +384,7 @@ impl FigFiles {
 
     fn page_selector(control: preview::PageControl, count: usize) -> Activity {
         let page = move |value: &Value| match value {
-            Value::String(text) => preview::parse_page(text, count),
+            Value::Text(text) => preview::parse_page(text, count),
             _ => None,
         }.ok_or_else(|| format!("Enter a page from 1 to {count}."));
         Activity::collect(
@@ -525,7 +522,7 @@ impl FigFiles {
         extra: Option<Action>, finish: impl Fn(&Context, T) -> Result<Outcome, String> + Copy + 'static,
     ) -> Activity {
         let read = move |value: &Value| match value {
-            Value::String(input) => parse(input),
+            Value::Text(input) => parse(input),
             _ => Err("Enter or scan a value.".into()),
         };
         let validator = read.clone();
@@ -625,14 +622,14 @@ impl FigFiles {
         let draft = text.to_owned();
         drop(state);
         let validate: ValidateFn = Rc::new(|value| match value {
-            Value::String(text) if text.len() <= MAX_EDIT_TEXT && !text.contains('\0') => Ok(()),
+            Value::Text(text) if text.len() <= MAX_EDIT_TEXT && !text.contains('\0') => Ok(()),
             _ => Err("Use Replace file for files larger than 256 KiB or binary content.".into()),
         });
         Activity::form(vec![("Edit shared text".into(), vec![
             Item::Edit(Get::string("File contents", false, vec![], Some(validate)), draft.into()),
             Item::Display(Display::text("Save updates this file for everyone. If someone edits it while you type, both versions are kept for review.")),
         ])], "Save", move |ctx, values| {
-            let [Value::String(text)] = values else {return Err("Enter text.".into());};
+            let [Value::Text(text)] = values else {return Err("Enter text.".into());};
             SharedSpace::submit_edit(ctx, space.clone(), id, expected, text.as_bytes().to_vec())
         })
     }
